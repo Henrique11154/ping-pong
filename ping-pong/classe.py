@@ -1,7 +1,7 @@
-from pygame import sprite,key,K_r,K_q,K_RIGHT,K_LEFT,event,Rect,color,font,display,time,draw,init,QUIT,quit,image
+from pygame import sprite,key,K_r,K_q,K_RIGHT,K_LEFT,event,Rect,color,font,display,time,draw,init,QUIT,quit,mouse
 from random import randint
-
 init()
+txt = font.SysFont("consolas",18,True)
 class Player(sprite.Sprite):
     def __init__(self, color):
         self.cor = color
@@ -93,4 +93,19 @@ class Gol(sprite.Sprite):
         draw.rect(surface,'red',self.rect)
     def update(self, surface):
         self.draw(surface)
-        
+
+
+class Botoes(sprite.Sprite):
+    def __init__(self,surface,texto):
+        super().__init__()
+        self.text = txt.render(texto,True,'white')
+        self.rect = self.text.get_rect()
+        self.surface = surface
+    def draw(self,cores):
+        draw.rect(self.surface,cores,self.rect)
+    def update(self,cores):
+        self.draw(cores)
+    def aperta_botao(self):
+        if self.rect.collidepoint(mouse.get_pos()) and mouse.get_pressed()[0]:
+            return True
+        return False
