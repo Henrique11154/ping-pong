@@ -3,11 +3,12 @@ from random import randint
 init()
 txt = font.SysFont("consolas",18,True)
 class Player(sprite.Sprite):
-    def __init__(self, color):
+    def __init__(self, color,surface):
         self.cor = color
         self.rect = Rect((250,20),(30,8))
-    def update(self,surface):
-        self.draw(surface)
+        self.surface = surface
+    def update(self):
+        self.draw()
         self.moviment()
     def moviment(self):
         # Realiza o movimento do retangulo
@@ -16,14 +17,14 @@ class Player(sprite.Sprite):
             self.rect.x+=3
         if chave[K_LEFT] and self.rect.left>=0:
             self.rect.x-=3
-    def draw(self,surface):
+    def draw(self):
         # desenha o retangulo na tela
-        draw.rect(surface,self.cor,self.rect)
+        draw.rect(self.surface,self.cor,self.rect)
     def set_color(self,color:tuple):
         self.cor = color
 
 class Ball(sprite.Sprite):
-    def __init__(self, color):
+    def __init__(self, color,surface):
         # Inicia a bola em uma posição aleatoria
         # sua velocidade, se ela bateu no topo da tela
         # e pontuação a cada vez em que a bola bater no retangulo
@@ -35,11 +36,12 @@ class Ball(sprite.Sprite):
         self.velocy_y = randint(-2,2)
         self.bateu = 0
         self.ponto = 0
-        self.safe_dist = 5
-    def update(self,rect,gol,surface,color):
-        self.draw(surface)
-        self.moviment(rect,gol,color,surface)
-    def moviment(self,rect,gol,color,surface):
+        self.safe_dist = 7
+        self.surface = surface
+    def update(self,rect,gol,color):
+        self.draw()
+        self.moviment(rect,gol,color)
+    def moviment(self,rect,gol,color):
         # Realiza a movementação da bola com base em que ela está colidindo
         if self.colision(rect,color):
             self.velocy_y = (self.velocy_y*-1) +0.7
@@ -48,19 +50,19 @@ class Ball(sprite.Sprite):
             self.bateu = 1
             self.velocy_x = 0
             self.velocy_y = 0
-        if self.circle.right >= surface.get_width() or self.circle.left <= 0:
+        if self.circle.right >= self.surface.get_width() or self.circle.left <= 0:
             self.velocy_x*=-1
             self.set_color(color)
-        if self.circle.bottom >= surface.get_height():
+        if self.circle.bottom >= self.surface.get_height():
             self.velocy_y*=-1
             self.set_color(color)
         if self.velocy_y == 0:
             self.velocy_y = randint(-2,2)
         self.circle.x+=int(self.velocy_x)
         self.circle.y+=int(self.velocy_y)
-    def draw(self,surface):
+    def draw(self):
         # Desenha um circulo na tela
-        draw.circle(surface, self.color, self.circle.center, float((self.circle.width + self.circle.height)/4))
+        draw.circle(self.surface, self.color, self.circle.center, float((self.circle.width + self.circle.height)/4))
     def colision(self,rect2:Rect,color):
         # Verifica se o retangulo do circulo sobrepos outro retangulo
         if self.circle.colliderect(rect2):
@@ -85,26 +87,28 @@ class Ball(sprite.Sprite):
         self.color = color
 
 class Gol(sprite.Sprite):
-    def __init__(self,largura):
+    def __init__(self,largura,surface):
         # Inicia Retangulo de colisão para fim de jogo
         self.rect = Rect((0,0),(largura,1))
-    def draw(self,surface):
+        self.surface = surface
+    def draw(self):
         # Desenha o retangulo na tela
-        draw.rect(surface,'red',self.rect)
-    def update(self, surface):
-        self.draw(surface)
+        draw.rect(self.surface,'red',self.rect)
+    def update(self):
+        self.draw()
 
 
 class Botoes(sprite.Sprite):
-    def __init__(self,surface,texto):
+    def __init__(self,surface,texto,pos):
         super().__init__()
-        self.text = txt.render(texto,True,'white')
+        self.text = txt.render(texto,True,'white','black')
         self.rect = self.text.get_rect()
         self.surface = surface
-    def draw(self,cores):
-        draw.rect(self.surface,cores,self.rect)
-    def update(self,cores):
-        self.draw(cores)
+        self.rect.center = (pos)
+    def draw(self):
+        self.surface.blit(self.text,self.rect)
+    def update(self):
+        self.draw()
     def aperta_botao(self):
         if self.rect.collidepoint(mouse.get_pos()) and mouse.get_pressed()[0]:
             return True
